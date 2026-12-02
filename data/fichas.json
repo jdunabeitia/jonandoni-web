@@ -1,5 +1,5 @@
 {
- "next": 24,
+ "next": 25,
  "items": {
   "1": {
    "n": 1,
@@ -542,6 +542,29 @@
    "status": "publicada",
    "created": "2026-11-01",
    "closed": "2026-11-01"
+  },
+  "24": {
+   "n": 24,
+   "kind": "nueva",
+   "key": "nueva:10.1038/s41597-026-08900-x",
+   "heading": "Nueva publicación en tu ORCID",
+   "why": "He encontrado esta publicación y aún no está en tu web.",
+   "entry": {
+    "year": 2026,
+    "topic": "",
+    "type": "Artículo",
+    "title": "Multimodal dataset of human driving behavior with vehicle dynamics, eye-tracking, heart rate and music",
+    "authors": "Sanchez-Mateo, S.; Tapia, J.L.; Lira-Delcore, A.; Duñabeitia, J.A.; Badea, F.",
+    "journal": "Scientific Data · 2026 · DOI: 10.1038/s41597-026-08900-x",
+    "journal_en": "Scientific Data · 2026 · DOI: 10.1038/s41597-026-08900-x",
+    "doi": "10.1038/s41597-026-08900-x",
+    "pdf": "",
+    "source": "https://doi.org/10.1038/s41597-026-08900-x",
+    "citation": "Sanchez-Mateo, S., Tapia, J. L., Lira-Delcore, A., Duñabeitia, J. A., & Badea, F. (2026). Multimodal dataset of human driving behavior with vehicle dynamics, eye-tracking, heart rate and music. Scientific Data. https://doi.org/10.1038/s41597-026-08900-x"
+   },
+   "title": "🆕 Multimodal dataset of human driving behavior with vehicle dynamics, ey",
+   "status": "abierta",
+   "created": "2026-12-02"
   }
  }
 }
