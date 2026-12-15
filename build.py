@@ -343,6 +343,7 @@ def head(path, meta, css_v):
 <link rel="icon" href="/assets/icon-32.png" sizes="32x32"><link rel="icon" href="/assets/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="stylesheet" href="/assets/site.css?v={css_v}">
+<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "3a5ff3d69a0947c6ab8fb4bbc091998e"}}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body class="page">
 """
