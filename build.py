@@ -4,9 +4,11 @@ Fabrica la web completa (carpeta public/) a partir de:
   src/site.css         los estilos
   data/publications.json  la lista única de publicaciones
   data/citations.json     las citas de Google Scholar
+  data/medios.json        las apariciones en medios (sección «Medios»)
 Uso: python build.py
 """
 import hashlib, html, json, os, shutil
+import medios
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 P = lambda *a: os.path.join(ROOT, *a)
@@ -353,9 +355,10 @@ def main():
     pubs, i18n, pages = load("data/publications.json"), load("data/i18n.json"), load("src/pages.json")
     cites = load("data/citations.json")
     F = load("src/formaciones.json")
+    M = load("data/medios.json")
     os.makedirs(P("public/assets"), exist_ok=True)
     os.makedirs(P("public/data"), exist_ok=True)
-    css = open(P("src/site.css"), encoding="utf-8").read() + EXTRA_CSS
+    css = open(P("src/site.css"), encoding="utf-8").read() + EXTRA_CSS + medios.CSS
     open(P("public/assets/site.css"), "w", encoding="utf-8").write(css)
     shutil.copy(P("data/citations.json"), P("public/data/citations.json"))
     v = hashlib.md5(css.encode()).hexdigest()[:8]
@@ -373,6 +376,7 @@ def main():
                     .replace("<!--TRAINING_FORM-->", training_form(lang, F))
                     .replace("{{PUBS_TOTAL}}", str(len(pubs)))
                     .replace("{{CITES}}", f"{c100:,}".replace(",", "." if lang == "es" else ",")))
+        body = medios.render(body, lang, M)
         out = P("public", path)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, "w", encoding="utf-8").write(head(path, meta, v) + body + "\n</body>\n</html>\n")
@@ -380,7 +384,8 @@ def main():
     urls = "".join(f"<url><loc>{SITE}/{p.replace('index.html', '')}</loc></url>" for p in pages)
     open(P("public/sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     open(P("public/robots.txt"), "w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-    print(f"Web fabricada: {len(pages)} páginas, {len(pubs)} publicaciones, {cites['total']} citas.")
+    medios.write_kit_zip(ROOT)
+    print(f"Web fabricada: {len(pages)} páginas, {len(pubs)} publicaciones, {cites['total']} citas, {len(M)} apariciones en medios.")
 
 
 if __name__ == "__main__":

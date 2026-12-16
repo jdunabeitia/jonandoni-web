@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
       !crypto.timingSafeEqual(Buffer.from(c), Buffer.from(token(n)))) {
     return page(res, 400, "Enlace no válido", "<h1>Enlace no válido</h1><p>Este botón no es correcto o ha caducado. Responde al correo de la ficha escribiendo <b>publicar</b> o <b>ignorar</b>.</p>");
   }
-  const que = a === "publicar" ? `Publicar${e ? ` con la etiqueta <b>${esc(e)}</b>` : ""}` : "Ignorar esta ficha";
+  const que = a === "publicar" ? (e === "destacada" ? "Publicar como <b>destacada</b>" : `Publicar${e ? ` con la etiqueta <b>${esc(e)}</b>` : ""}`) : "Ignorar esta ficha";
 
   // GET: solo muestra la confirmación (así los antivirus que abren enlaces no publican nada por error)
   if (req.method !== "POST") {

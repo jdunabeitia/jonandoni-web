@@ -58,5 +58,17 @@
   "title": "Talks and training · Jon Andoni Duñabeitia",
   "description": "Talks and training on literacy, creativity, multilingualism, decision-making and cognitive health. In person in Bilbao and Madrid, and online.",
   "alternate": "conferencias-formacion/index.html"
+ },
+ "medios/index.html": {
+  "lang": "es",
+  "title": "Medios · Jon Andoni Duñabeitia",
+  "description": "Sala de prensa de Jon Andoni Duñabeitia: apariciones en prensa, radio y televisión, kit de prensa y contacto para medios sobre lenguaje, lectura, bilingüismo y mente.",
+  "alternate": "en/media/index.html"
+ },
+ "en/media/index.html": {
+  "lang": "en",
+  "title": "Media · Jon Andoni Duñabeitia",
+  "description": "Press room of Jon Andoni Duñabeitia: press, radio and TV appearances, press kit and media contact on language, reading, bilingualism and the mind.",
+  "alternate": "medios/index.html"
  }
 }

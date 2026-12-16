@@ -3,12 +3,13 @@ on:
   schedule:
     - cron: "*/10 * * * *"
     - cron: "0 6 1,15 * *"
+    - cron: "0 7 * * 1"
   workflow_dispatch:
     inputs:
       tarea:
         description: "¿Qué quieres hacer?"
         type: choice
-        options: [instalar, prueba, quincenal, buzon, reenviar, accion]
+        options: [instalar, prueba, quincenal, medios, buzon, reenviar, accion]
         default: buzon
       ficha:
         description: "(uso interno de los botones)"
@@ -50,6 +51,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then T="${{ inputs.tarea }}"
           elif [ "${{ github.event.schedule }}" = "0 6 1,15 * *" ]; then T=quincenal
+          elif [ "${{ github.event.schedule }}" = "0 7 * * 1" ]; then T=medios
           else T=buzon; fi
           echo "tarea=$T" >> "$GITHUB_OUTPUT"
           echo "Tarea: $T"

@@ -4,6 +4,7 @@ Sistema automático de jonandoni.com (versión Vercel)
   python sistema.py prueba      -> te envía una ficha de prueba (no cambia la web)
   python sistema.py quincenal   -> citas + novedades de ORCID + errores + resumen (días 1 y 15)
   python sistema.py buzon       -> lee tus respuestas por correo (cada 10 minutos)
+  python sistema.py medios      -> busca apariciones en medios y te manda una ficha por cada una (lunes)
   python sistema.py aviso_error -> te avisa por correo si una tarea falla
 
 Publicar = añadir a data/publications.json, guardar el PDF en public/ y fabricar la web (build.py).
@@ -20,6 +21,7 @@ from bs4 import BeautifulSoup
 CFG = json.load(open("config.json", encoding="utf-8"))
 PUBS, I18N, CIT = "data/publications.json", "data/i18n.json", "data/citations.json"
 IGN, FICHAS, PROC = "data/ignored.json", "data/fichas.json", "data/procesados.json"
+MEDIOS = "data/medios.json"
 TODAY = datetime.date.today()
 UA = {"User-Agent": "jonandoni-web/2.0 (+https://jonandoni.com)"}
 HDR = "X-Jonandoni-Sistema"
@@ -260,6 +262,8 @@ def edit_body(e):
             "(Corrige las líneas que haga falta y, si tienes el PDF, adjúntalo antes de enviar)\n")
 
 def mail_ficha(f):
+    if f["kind"] == "medio":
+        return mail_medio(f)
     e, n = f["entry"], f["n"]
     subj = f"[jonandoni-web] Ficha {n} · {token(n)} · {f['title']}"
     re_subj = "Re: " + subj
@@ -289,7 +293,7 @@ def new_ficha(kind, key, heading, why, entry, title=None):
     if any(x["key"] == key and x["status"] == "abierta" for x in fs["items"].values()):
         return None
     n = fs["next"]; fs["next"] += 1
-    icon = {"nueva": "🆕 ", "correccion": "🛠 ", "prueba": "🧪 ", "info": "ℹ️ "}.get(kind, "")
+    icon = {"nueva": "🆕 ", "correccion": "🛠 ", "prueba": "🧪 ", "info": "ℹ️ ", "medio": "📰 "}.get(kind, "")
     f = {"n": n, "kind": kind, "key": key, "heading": heading, "why": why, "entry": entry,
          "title": icon + (title or entry.get("title") or heading)[:70], "status": "abierta", "created": TODAY.isoformat()}
     fs["items"][str(n)] = f
@@ -311,8 +315,10 @@ def confirm(f, ok, detail):
     html = (f'<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;max-width:640px">'
             f'<p style="font-size:17px;color:{"#1a7f37" if ok else "#9a6700"};font-weight:600">{esc(lines[0])}</p>'
             + (f'<p style="white-space:pre-wrap;font-size:14px">{esc(chr(10).join(lines[1:]))}</p>' if len(lines) > 1 else "") +
-            f'<p><a href="https://jonandoni.com/publicaciones-cientificas/">Ver publicaciones (ES)</a> · '
-            f'<a href="https://jonandoni.com/en/publications/">(EN)</a> · la web se actualiza en 1-2 minutos.</p></div>')
+            (f'<p><a href="https://jonandoni.com/medios/">Ver medios (ES)</a> · <a href="https://jonandoni.com/en/media/">(EN)</a>'
+             if f.get("kind") == "medio" else
+             f'<p><a href="https://jonandoni.com/publicaciones-cientificas/">Ver publicaciones (ES)</a> · <a href="https://jonandoni.com/en/publications/">(EN)</a>')
+            + ' · la web se actualiza en 1-2 minutos.</p></div>')
     send(subj, html, detail)
 
 
@@ -494,6 +500,8 @@ def nueva_manual(sender, text, pdfs, allowed):
              "Ya tienes una ficha abierta para esa publicación.")
 
 def apply_ficha(f, fields, raw, pdfs):
+    if f["kind"] == "medio":
+        return apply_medio(f, fields, raw)
     entries = load(PUBS, [])
     e = dict(f["entry"]); e.update({k: v for k, v in fields.items() if v})
     if not fields.get("topic"):   # respuesta libre: "publicar salud cognitiva"
@@ -558,6 +566,116 @@ def apply_ficha(f, fields, raw, pdfs):
             x["status"] = "duplicada"
     save(FICHAS, fs)
     return True, f"Publicado en español e inglés. {note}\nLa web tiene ahora {len(entries)} publicaciones."
+
+
+# ---------------------------------------------------------------- medios de comunicación
+import medios as MED, medios_busqueda as MB
+
+M_FIELDS = {"medio": "medio", "fecha": "fecha", "titular": "titulo", "enlace": "url", "tema": "area", "formato": "formato", "tipo": "tipo"}
+AREA_POR_NOMBRE = {norm(n): k for k, (es, en) in MED.AREAS.items() for n in (es, en, k)}
+TIPO_POR_NOMBRE = {norm(n): k for k, (es, en) in MED.TIPOS.items() for n in (es, en, k)}
+FMT_POR_NOMBRE = {norm(n): k for k, (es, en) in MED.FORMATOS.items() for n in (es, en, k)}
+
+def medio_rows(e):
+    rows = [("Clasificación", ("✅ Clara" if e.get("clase") == "clara" else "⚠️ Dudosa") + " · " + e.get("motivo", "")),
+            ("Medio", e.get("medio")), ("Fecha", e.get("fecha") or "— (corrígela si la sabes)"), ("Titular", e.get("titulo")),
+            ("Tema", MED.AREAS.get(e.get("area"), ("",))[0]), ("Formato", MED.FORMATOS.get(e.get("formato"), ("",))[0]),
+            ("Tipo", MED.TIPOS.get(e.get("tipo"), ("",))[0]), ("Encontrada en", e.get("fuente"))]
+    html = "".join(f'<tr><td style="padding:4px 10px 4px 0;color:#5c6b7d;vertical-align:top;white-space:nowrap">{k}</td>'
+                   f'<td style="padding:4px 0">{esc(v)}</td></tr>' for k, v in rows)
+    html += (f'<tr><td style="padding:4px 10px 4px 0;color:#5c6b7d">Enlace</td><td style="padding:4px 0"><a href="{esc(e.get("url"))}">'
+             f'{esc(MB.domain(e.get("url")) or e.get("url"))}</a></td></tr>')
+    if e.get("fragmento"):
+        html += (f'<tr><td style="padding:4px 10px 4px 0;color:#5c6b7d;vertical-align:top">Dónde sale</td>'
+                 f'<td style="padding:4px 0;font-style:italic">{esc(e["fragmento"])}</td></tr>')
+    return html
+
+def medio_edit_body(e):
+    return ("publicar\n\n"
+            f"medio: {e.get('medio', '')}\nfecha: {e.get('fecha', '')}\ntitular: {e.get('titulo', '')}\nenlace: {e.get('url', '')}\n"
+            f"tema: {MED.AREAS.get(e.get('area'), ('',))[0]}\nformato: {MED.FORMATOS.get(e.get('formato'), ('',))[0]}\n"
+            f"tipo: {MED.TIPOS.get(e.get('tipo'), ('',))[0]}\n\n"
+            "(Corrige las líneas que haga falta. Escribe «destacada» si quieres que salga entre los destacados.)\n"
+            f"Temas posibles: {', '.join(v[0] for v in MED.AREAS.values())}\n")
+
+def mail_medio(f):
+    e, n = f["entry"], f["n"]
+    subj = f"[jonandoni-web] Ficha {n} · {token(n)} · {f['title']}"
+    buttons = (webbtn("✅ Publicar", f, "publicar", color="#1a7f37") + webbtn("⭐ Publicar como destacada", f, "publicar", "destacada", "#b7791f")
+               + btn("✏️ Corregir datos…", "Re: " + subj, medio_edit_body(e), "#5c6b7d") + webbtn("Descartar", f, "ignorar", color="#b3261e"))
+    html = f"""<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;color:#142033;max-width:640px">
+<p style="font-size:13px;color:#5c6b7d;margin:0 0 6px">Web jonandoni.com · Ficha {n} · Medios</p>
+<h2 style="font-size:19px;margin:0 0 10px;font-family:Georgia,serif;color:#061a33">{esc(f['heading'])}</h2>
+<p style="margin:0 0 12px">{f['why']}</p><table style='border-collapse:collapse;font-size:14px;margin:6px 0 10px'>{medio_rows(e)}</table>{buttons}
+<p style="font-size:13px;color:#5c6b7d;margin-top:14px">Al publicar, la aparición entra en la hemeroteca de <b>/medios/</b> (español e inglés) y se actualizan los contadores y la tarjeta de la página principal. Para corregir el medio, la fecha o el tema, <b>responde a este correo</b> con «publicar» y las líneas corregidas. Nada se publica sin tu confirmación.</p>
+<p style="font-size:12px;color:#8c959f;border-top:1px solid #d0d7de;padding-top:8px;margin-top:18px">{MARK}</p></div>"""
+    text = (f"{f['heading']}\n\n{re.sub('<[^>]+>', '', f['why'])}\n\n" + medio_edit_body(e).replace("publicar\n\n", "") +
+            "\nResponde con 'publicar', 'publicar destacada' o 'ignorar'.\n\n" + MARK)
+    send(subj, html, text)
+
+def medio_fields(raw):
+    out = {}
+    for line in (raw or "").splitlines():
+        m = re.match(r"^\s*([^:\n]{2,20}):\s?(.*)$", line)
+        if m and norm(m.group(1)) in M_FIELDS:
+            out[M_FIELDS[norm(m.group(1))]] = ws(m.group(2))
+    return out
+
+def apply_medio(f, fields, raw):
+    M = load(MEDIOS, [])
+    e = dict(f["entry"])
+    e.update({k: v for k, v in medio_fields(raw).items() if v})
+    e["area"] = AREA_POR_NOMBRE.get(norm(e.get("area")), e.get("area") if e.get("area") in MED.AREAS else "div")
+    e["tipo"] = TIPO_POR_NOMBRE.get(norm(e.get("tipo")), e.get("tipo") if e.get("tipo") in MED.TIPOS else "not")
+    e["formato"] = FMT_POR_NOMBRE.get(norm(e.get("formato")), e.get("formato") if e.get("formato") in MED.FORMATOS else "prensa")
+    if not re.fullmatch(r"\d{4}(-\d{2}){0,2}", e.get("fecha") or ""):
+        e["fecha"] = TODAY.isoformat()
+    destacada = fields.get("topic") == "destacada" or "destacada" in norm(raw).split()
+    if any(MB.norm_url(x.get("url")) == MB.norm_url(e.get("url")) for x in M if x.get("url")):
+        return False, "Esta aparición ya estaba en tu web. No he hecho nada."
+    nums = [int(x["id"].split("-")[1]) for x in M if re.fullmatch(r"JAD-\d+", x.get("id", ""))]
+    new = {"id": f"JAD-{max(nums or [0]) + 1:04d}", "fecha": e["fecha"], "medio": e.get("medio") or MB.domain(e.get("url")),
+           "formato": e["formato"], "tipo": e["tipo"], "titulo": e.get("titulo", ""), "area": e["area"], "url": e.get("url", ""),
+           "idioma": e.get("idioma", "es"), "original": ""}
+    if destacada:
+        new["destacada"] = min([x["destacada"] for x in M if x.get("destacada")] or [1]) - 1   # va la primera
+    M.insert(0, new)
+    save(MEDIOS, M)
+    build()
+    ign = load(IGN, {}); ign[f["key"]] = TODAY.isoformat(); save(IGN, ign)
+    total, outlets = MED.stats(M)
+    return True, (f"Publicada en la sección Medios (español e inglés){' y añadida a los destacados' if destacada else ''}.\n"
+                  f"Ahora hay {total} apariciones verificadas en {outlets} medios.")
+
+def cmd_medios():
+    M, ign, keys = load(MEDIOS, []), load(IGN, {}), open_keys()
+    cands, fallos = MB.buscar(M, set(ign), keys)
+    budget, made = CFG.get("max_fichas_medios", 15), []
+    for c in [c for c in cands if c["clase"] != "descartada"]:
+        if len(made) >= budget:
+            break
+        heading = "Nueva aparición en medios" if c["clase"] == "clara" else "¿Es tuya esta aparición? (dudosa)"
+        why = ("He encontrado esta aparición y aún no está en tu web." if c["clase"] == "clara" else
+               "He encontrado esta mención, pero no estoy seguro de que seas tú o de que sea de tu ámbito. " + esc(c["motivo"]))
+        f = new_ficha("medio", c["key"], heading, why, c, f"{c['medio']}: {c['titulo']}")
+        if f:
+            made.append(f)
+    desc = [c for c in cands if c["clase"] == "descartada"]
+    lines = [f"Apariciones en tu web: {MED.stats(M)[0]} en {MED.stats(M)[1]} medios",
+             f"Resultados nuevos esta semana: {len(cands)}",
+             f"Fichas enviadas: {len(made)} ({sum(1 for f in made if f['entry']['clase'] == 'clara')} claras, "
+             f"{sum(1 for f in made if f['entry']['clase'] == 'dudosa')} dudosas)",
+             f"Descartadas automáticamente: {len(desc)}"]
+    lines += [f"⚠️ No he podido leer {x}" for x in fallos]
+    lst = "".join(f'<li><a href="{esc(c["url"])}">{esc(c["medio"])}: {esc(c["titulo"])}</a> <span style="color:#5c6b7d">· {esc(c["fuente"])}</span></li>' for c in desc[:60])
+    html = ('<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;max-width:640px">'
+            '<h2 style="font-size:19px;font-family:Georgia,serif;color:#061a33">Búsqueda semanal en medios</h2>' +
+            "".join(f"<p style='margin:4px 0'>{esc(l)}</p>" for l in lines) +
+            (f"<details style='margin-top:12px'><summary>Ver las descartadas por si el filtro se ha equivocado</summary><ul style='font-size:14px'>{lst}</ul>"
+             "</details>" if desc else "") +
+            "<p style='font-size:13px;color:#5c6b7d;margin-top:14px'>Fuentes: Google News, Bing News, GDELT, pódcast de Apple, The Conversation, SINC y Bluesky. "
+            "Este resumen te llega cada lunes, haya novedades o no.</p></div>")
+    send(f"[jonandoni-web] Medios: búsqueda semanal {TODAY:%d/%m/%Y}", html, "\n".join(lines))
 
 
 # ---------------------------------------------------------------- comandos
@@ -677,4 +795,4 @@ def cmd_aviso_error():
 
 
 if __name__ == "__main__":
-    {"accion": cmd_accion, "reenviar": cmd_reenviar, "prueba": cmd_prueba, "quincenal": cmd_quincenal, "buzon": cmd_buzon, "aviso_error": cmd_aviso_error}[sys.argv[1]]()
+    {"accion": cmd_accion, "reenviar": cmd_reenviar, "prueba": cmd_prueba, "quincenal": cmd_quincenal, "buzon": cmd_buzon, "medios": cmd_medios, "aviso_error": cmd_aviso_error}[sys.argv[1]]()

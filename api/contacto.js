@@ -9,7 +9,8 @@ module.exports = async (req, res) => {
   if (b.web) return res.status(200).json({ ok: true }); // trampa para robots
   const nombre = clean(b.nombre, 200), email = clean(b.email, 200), org = clean(b.organizacion, 200);
   const motivo = clean(b.motivo, 100), mensaje = clean(b.mensaje), idioma = clean(b.idioma, 5);
-  const EXTRA = { entidad: "Tipo de entidad", formacion: "Tema", modalidad: "Modalidad", duracion: "Formato", asistentes: "Asistentes", fechas: "Fechas" };
+  const EXTRA = { medio: "Medio", plazo: "Plazo", formato_medio: "Formato", tema: "Tema", entidad: "Tipo de entidad", formacion: "Tema", modalidad: "Modalidad", duracion: "Formato", asistentes: "Asistentes", fechas: "Fechas" };
+  const prensa = clean(b.tipo, 20) === "prensa";
   const extra = Object.entries(EXTRA).filter(([k]) => clean(b[k], 300)).map(([k, l]) => `${l}: ${clean(b[k], 300)}\n`).join("");
   if (!nombre || !mensaje || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ ok: false });
   try {
@@ -19,7 +20,7 @@ module.exports = async (req, res) => {
       from: `Web jonandoni.com <${process.env.GMAIL_USER}>`,
       to: process.env.CONTACT_TO || "info@jonandoni.com",
       replyTo: `${nombre} <${email}>`,
-      subject: `[${/conferencia|charla|talk|keynote/i.test(b.duracion || "") ? "Conferencia" : /formaci|curso|training|course|programme/i.test((b.duracion || "") + motivo) ? "Formación" : "Contacto web"}] ${clean(b.formacion, 80) || motivo || "Mensaje"} · ${nombre}`,
+      subject: prensa ? `[Prensa] ${clean(b.medio, 80) || "Medio"} · ${clean(b.tema, 80) || "Solicitud"} · ${clean(b.plazo, 30) || ""} · ${nombre}` : `[${/conferencia|charla|talk|keynote/i.test(b.duracion || "") ? "Conferencia" : /formaci|curso|training|course|programme/i.test((b.duracion || "") + motivo) ? "Formación" : "Contacto web"}] ${clean(b.formacion, 80) || motivo || "Mensaje"} · ${nombre}`,
       text: `Nombre: ${nombre}\nCorreo: ${email}\nOrganización: ${org || "-"}\nMotivo: ${motivo || "-"}\n${extra}Idioma: ${idioma}\n\n${mensaje}\n\n(Responde a este correo para contestar directamente a ${nombre}.)`,
     });
     res.status(200).json({ ok: true });
