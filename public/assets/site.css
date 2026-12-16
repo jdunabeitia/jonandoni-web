@@ -2465,6 +2465,9 @@ body.page{margin:0;background:var(--jad-soft)}
 .jad-form-msg{margin:0;font-weight:600}.jad-form-msg.ok{color:#137333}.jad-form-msg.err{color:#b3261e}
 
 /* ===== Medios / sala de prensa ===== */
+/* Retrato de cabecera (Inicio y Medios): baja hasta el borde y se funde abajo, sin corte seco */
+.jad-portrait{-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 78%,transparent 100%)}
+@media(min-width:981px){.jad-hero-main{align-items:end}.jad-hero-main>.jad-hero-copy{align-self:center}.jad-hero-visual{margin-bottom:-96px}}
 .jad-stats.jad-stats-2{grid-template-columns:repeat(2,1fr)!important;max-width:760px;margin:0 auto}
 .jad-stats.jad-stats-2 .jad-stat{padding:26px 30px;align-self:stretch;align-content:start}.jad-stats.jad-stats-2 .jad-stat-number{font-size:40px}.jad-stats.jad-stats-2 .jad-stat-label{font-size:15px}
 .jm-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
