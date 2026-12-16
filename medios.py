@@ -52,7 +52,8 @@ T = {
         search="Buscar: «palabrotas», «El País», «euskera»…", all_topics="Todos los temas", all_formats="Todos los formatos",
         all_langs="Todos los idiomas", others="Otros", all="Todo", clear="Quitar filtros", empty="Ninguna aparición con estos filtros.",
         show_more="Ver {n} más (quedan {r})", copy="Copiar", copied="Copiado", photos="Fotografías", present="Cómo presentarme",
-        dl_photo="Descargar", dl_kit="Descargar kit completo (ZIP)",
+        dl_photo="Descargar", dl_kit="Descargar kit de prensa", kit_h="Kit de prensa", kit_how="Para entrevistas",
+        kit_inc=["4 fotografías en alta resolución, sin fondo (PNG)", "Rótulo y bios en español e inglés"],
         facts=["Idiomas de entrevista: castellano, inglés y euskera.", "Formatos: directo, grabado, por escrito o consulta de fondo sin cita.",
                "Para piezas con datos, puedo facilitar el artículo científico original."],
         f_name="Nombre", f_outlet="Medio", f_outlet_ph="Periódico, emisora, programa…", f_contact="Correo electrónico",
@@ -72,7 +73,8 @@ T = {
         search="Search: «swearing», «El País», «bilingual»…", all_topics="All topics", all_formats="All formats",
         all_langs="All languages", others="Others", all="All", clear="Clear filters", empty="No appearances match these filters.",
         show_more="Show {n} more ({r} left)", copy="Copy", copied="Copied", photos="Photographs", present="How to introduce me",
-        dl_photo="Download", dl_kit="Download full press kit (ZIP)",
+        dl_photo="Download", dl_kit="Download press kit", kit_h="Press kit", kit_how="For interviews",
+        kit_inc=["4 high-resolution photos, transparent background (PNG)", "Caption and bios in Spanish and English"],
         facts=["Interview languages: Spanish, English and Basque.", "Formats: live, recorded, written or background briefing (not for quotation).",
                "For data-driven pieces, I can share the original scientific article."],
         f_name="Name", f_outlet="Outlet", f_outlet_ph="Newspaper, station, programme…", f_contact="Email",
@@ -244,19 +246,26 @@ $('jmClear').addEventListener('click',function(){{st={{q:'',a:'',f:'',l:'',p:'',
 draw();addEventListener('resize',function(){{clearTimeout(window.jmT);window.jmT=setTimeout(draw,150)}});
 }})();</script>"""
 
+def kit_mb():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public" + KIT_ZIP)
+    return os.path.getsize(p) / 1e6 if os.path.exists(p) else 0
+
 def media_kit(lang):
     t, i = T[lang], li(lang)
-    bios = "".join(f'<div class="jm-bio"><div class="jm-bh">{esc(h)}<button class="jm-cp" type="button" data-c="jmBio{k}">{t["copy"]}</button></div>'
-                   f'<p id="jmBio{k}">{esc(b)}</p></div>' for k, (h, b) in enumerate(BIOS[lang]))
+    bio = lambda k, h, b, cls="": (f'<div class="jm-bio{cls}"><div class="jm-bh">{esc(h)}<button class="jm-cp" type="button" data-c="jmBio{k}">{t["copy"]}</button></div>'
+                                   f'<p id="jmBio{k}">{esc(b)}</p></div>')
+    (h0, b0), (h1, b1), (h2, b2) = BIOS[lang]
     facts = "".join(f"<li>{esc(f)}</li>" for f in t["facts"])
-    bgs = ["linear-gradient(160deg,#092747,#031223)", "linear-gradient(160deg,#0f6fa8,#061a33)", "linear-gradient(160deg,#008b8b,#031223)", "linear-gradient(160deg,#092747,#0f6fa8)"]
-    photos = "".join(f'<figure class="jm-ph" style="background:{bgs[k]}"><img src="{FOTO_URL.format(n, "webp")}" alt="Jon Andoni Duñabeitia · {esc(lab[i])}" width="900" height="1124">'
-                     f'<figcaption>{esc(lab[i])}</figcaption><a class="jm-ph-dl" href="{FOTO_URL.format(n, "png")}" download>{t["dl_photo"]}</a></figure>'
-                     for k, (n, *lab) in enumerate(FOTOS))
+    inc = "".join(f"<li>{esc(x)}</li>" for x in t["kit_inc"])
+    mb = kit_mb()
+    mbs = f"{mb:.1f}".replace(".", "," if lang == "es" else ".")
+    size = f'<span class="jm-kit-size">ZIP · {mbs} MB</span>' if mb else ""
     return f"""<div class="jm-kit">
-<div class="jm-panel"><h3>{t["present"]}</h3>{bios}<ul class="jm-facts">{facts}</ul></div>
-<div class="jm-panel"><h3>{t["photos"]}</h3><div class="jm-photos">{photos}</div>
-<a class="jad-btn jad-btn-blue jm-dl" href="{KIT_ZIP}" download>{t["dl_kit"]}</a></div>
+<div class="jm-panel"><h3>{t["present"]}</h3>{bio(0, h0, b0, " jm-bio-cap")}<div class="jm-bios">{bio(1, h1, b1)}{bio(2, h2, b2)}</div></div>
+<aside class="jm-kitbox"><div class="jm-kit-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+<h3>{t["kit_h"]}</h3><ul class="jm-kit-inc">{inc}</ul>
+<a class="jad-btn jad-btn-gold jm-dl" href="{KIT_ZIP}" download>{t["dl_kit"]}</a>{size}
+<div class="jm-kit-sep"></div><div class="jm-kit-lt">{t["kit_how"]}</div><ul class="jm-facts">{facts}</ul></aside>
 </div>
 <script>document.querySelectorAll('.jm-cp').forEach(function(b){{b.addEventListener('click',function(){{
 var txt=document.getElementById(b.dataset.c).textContent,old=b.textContent;function done(){{b.textContent={json.dumps(t["copied"])};setTimeout(function(){{b.textContent=old}},1600)}}
@@ -408,22 +417,30 @@ CSS = """
 @media(max-width:600px){.jm-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:14px 16px}.jm-dt{grid-column:1/-1}}
 .jm-more{display:block;width:100%;min-height:52px;border:0;border-top:1px solid var(--jad-border);background:#fff;color:var(--jad-blue);font:inherit;font-weight:800;cursor:pointer}
 .jm-empty{padding:30px 20px;color:var(--jad-muted);text-align:center}
-.jm-kit{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px}
-.jm-panel{background:#fff;border:1px solid var(--jad-border);border-radius:var(--jad-radius);padding:24px;box-shadow:var(--jad-shadow-soft)}
-.jm-panel h3{margin:0 0 12px;font-size:24px;color:var(--jad-navy)}
-.jm-bio{border:1px solid var(--jad-border);border-radius:var(--jad-radius-sm);padding:14px 16px;margin-bottom:12px}
-.jm-bh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;font-weight:800;font-size:14px;color:var(--jad-navy)}
-.jm-bio p{margin:0;font-size:15px;color:#33475f;line-height:1.55}
-.jm-cp{min-height:36px;padding:0 12px;border-radius:9px;border:1px solid var(--jad-border);background:var(--jad-soft);font:inherit;font-weight:700;font-size:13px;cursor:pointer;color:var(--jad-navy)}
+.jm-kit{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:start}
+.jm-panel{background:#fff;border:1px solid var(--jad-border);border-radius:var(--jad-radius);padding:26px;box-shadow:var(--jad-shadow-soft)}
+.jm-panel h3,.jm-kitbox h3{margin:0 0 14px;font-size:24px;color:var(--jad-navy)}
+.jm-bio{border:1px solid var(--jad-border);border-radius:var(--jad-radius-sm);padding:16px 18px;background:#fbfcfe}
+.jm-bio-cap{margin-bottom:14px;border-left:4px solid var(--jad-gold)}.jm-bio-cap p{font-family:Georgia,serif;font-size:18px;color:var(--jad-navy)}
+.jm-bios{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;align-items:start}
+.jm-bh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--jad-blue)}
+.jm-bio p{margin:0;font-size:15px;color:#33475f;line-height:1.6}
+.jm-cp{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--jad-border);background:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer;color:var(--jad-navy)}
+.jm-cp:hover{background:var(--jad-soft)}
+.jm-kitbox{background:linear-gradient(160deg,var(--jad-navy-2),var(--jad-navy));color:#fff;border-radius:var(--jad-radius);padding:26px;box-shadow:var(--jad-shadow);display:grid;gap:12px}
+.jm-kitbox h3{color:#fff;margin:0}
+.jm-kit-ic{width:48px;height:48px;border-radius:14px;background:var(--jad-gold-2);display:grid;place-items:center}
+.jm-kit-ic svg{width:24px;height:24px;fill:none;stroke:var(--jad-navy);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.jm-kit-inc{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.jm-kit-inc li{display:flex;gap:10px;font-size:15px;color:rgba(255,255,255,.88)}.jm-kit-inc li::before{content:"✓";color:var(--jad-gold-2);font-weight:800}
+.jm-dl{width:100%;margin-top:6px}
+.jm-kit-size{font-size:12px;color:rgba(255,255,255,.6);text-align:center;margin-top:-4px}
+.jm-kit-sep{height:1px;background:rgba(255,255,255,.14);margin:6px 0}
+.jm-kit-lt{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--jad-gold-2)}
 .jm-facts{list-style:none;padding:0;margin:0;display:grid;gap:8px}
-.jm-facts li{display:flex;gap:10px;font-size:15px}.jm-facts li::before{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:var(--jad-gold)}
-.jm-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 18px}
-.jm-ph{margin:0;aspect-ratio:4/5;border-radius:12px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative}
-.jm-ph img{width:92%;height:auto;display:block}
-.jm-ph figcaption{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);padding:3px 7px;border-radius:6px}
-.jm-ph-dl{position:absolute;right:8px;top:8px;font-size:12px;font-weight:800;color:var(--jad-navy)!important;background:var(--jad-gold-2);padding:6px 10px;border-radius:8px;opacity:.95}
-.jm-dl{width:100%}
-@media(max-width:860px){.jm-kit{grid-template-columns:1fr}}
+.jm-facts li{display:flex;gap:10px;font-size:14px;color:rgba(255,255,255,.85);line-height:1.45}.jm-facts li::before{content:"";flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;background:var(--jad-gold)}
+@media(max-width:1000px){.jm-bios{grid-template-columns:1fr}}
+@media(max-width:860px){.jm-kit{grid-template-columns:1fr}.jm-panel,.jm-kitbox{padding:20px}}
 .jm-contact{background:radial-gradient(circle at 85% 20%,rgba(0,139,139,.3),transparent 40%),linear-gradient(160deg,var(--jad-navy-2),var(--jad-navy-3));color:#fff}
 .jm-cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:34px;align-items:start}
 .jm-contact h2{font-size:clamp(30px,3.2vw,44px);line-height:1.08;margin:0 0 14px;color:#fff}.jm-contact p{color:rgba(255,255,255,.82);font-size:17px}
