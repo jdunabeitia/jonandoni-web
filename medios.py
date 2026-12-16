@@ -224,7 +224,9 @@ $('jmYrs').innerHTML=all.map(function(y){{return '<span>'+y+'</span>'}}).join(''
 function draw(){{
  var ys=rows.filter(function(r){{return ok(r,'y')}}),by=all.map(function(y){{var rs=ys.filter(function(r){{return +r.dataset.y===y}});return {{y:y,n:rs.length,f:['prensa','radio','tv','video'].map(function(f){{return rs.filter(function(r){{return r.dataset.f===f}}).length}})}}}});
  var mx=Math.max.apply(null,[1].concat(by.map(function(b){{return b.n}}))),bars=$('jmBars');bars.classList.toggle('f',!!st.y);
- bars.innerHTML=by.map(function(b){{return '<button type="button" class="jm-bar'+(st.y==b.y?' on':'')+'" data-y="'+b.y+'" aria-label="'+b.y+': '+b.n+'"><span class="jm-c">'+(b.n||'')+'</span><span class="jm-stk" style="height:'+(b.n/mx*100)+'%">'+b.f.map(function(n,i){{return n?'<i style="flex:'+n+';background:'+C.colors[['prensa','radio','tv','video'][i]]+'"></i>':''}}).join('')+'</span></button>'}}).join('');
+ var H=Math.max(60,bars.clientHeight-20);
+ bars.innerHTML=by.map(function(b){{var h=Math.round(b.n/mx*H),segs='';b.f.forEach(function(n,i){{if(n)segs='<i style="height:'+Math.max(1,Math.round(n/b.n*h))+'px;background:'+C.colors[['prensa','radio','tv','video'][i]]+'"></i>'+segs}});
+ return '<button type="button" class="jm-bar'+(st.y==b.y?' on':'')+'" data-y="'+b.y+'" aria-label="'+b.y+': '+b.n+'"><span class="jm-c" style="bottom:'+(h+2)+'px">'+(b.n||'')+'</span><span class="jm-stk" style="height:'+h+'px">'+segs+'</span></button>'}}).join('');
  $('jmChartT').textContent=st.y?C.chartY.replace('{{y}}',st.y):C.chart;
  var tp=rows.filter(function(r){{return ok(r,'p')}});
  [].forEach.call($('jmTabs').children,function(b){{var k=b.dataset.p;b.classList.toggle('on',st.p===k);b.lastChild.textContent=' '+(k?tp.filter(function(r){{return r.dataset.p===k}}).length:tp.length)}});
@@ -239,7 +241,7 @@ $('jmBars').addEventListener('click',function(e){{var b=e.target.closest('[data-
 $('jmTabs').addEventListener('click',function(e){{var b=e.target.closest('[data-p]');if(!b)return;st.p=b.dataset.p;st.n=25;draw()}});
 $('jmMore').addEventListener('click',function(){{st.n+=25;draw()}});
 $('jmClear').addEventListener('click',function(){{st={{q:'',a:'',f:'',l:'',p:'',y:'',n:25}};$('jmQ').value='';$('jmA').value='';$('jmF').value='';$('jmL').value='';draw()}});
-draw();
+draw();addEventListener('resize',function(){{clearTimeout(window.jmT);window.jmT=setTimeout(draw,150)}});
 }})();</script>"""
 
 def media_kit(lang):
@@ -248,7 +250,7 @@ def media_kit(lang):
                    f'<p id="jmBio{k}">{esc(b)}</p></div>' for k, (h, b) in enumerate(BIOS[lang]))
     facts = "".join(f"<li>{esc(f)}</li>" for f in t["facts"])
     bgs = ["linear-gradient(160deg,#092747,#031223)", "linear-gradient(160deg,#0f6fa8,#061a33)", "linear-gradient(160deg,#008b8b,#031223)", "linear-gradient(160deg,#092747,#0f6fa8)"]
-    photos = "".join(f'<figure class="jm-ph" style="background:{bgs[k]}"><img src="{FOTO_URL.format(n, "webp")}" alt="Jon Andoni Duñabeitia · {esc(lab[i])}" loading="lazy" decoding="async">'
+    photos = "".join(f'<figure class="jm-ph" style="background:{bgs[k]}"><img src="{FOTO_URL.format(n, "webp")}" alt="Jon Andoni Duñabeitia · {esc(lab[i])}" width="900" height="1124">'
                      f'<figcaption>{esc(lab[i])}</figcaption><a class="jm-ph-dl" href="{FOTO_URL.format(n, "png")}" download>{t["dl_photo"]}</a></figure>'
                      for k, (n, *lab) in enumerate(FOTOS))
     return f"""<div class="jm-kit">
@@ -372,12 +374,12 @@ CSS = """
 .jm-chart-hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.75);margin-bottom:12px}
 .jm-leg{display:flex;gap:12px;flex-wrap:wrap}.jm-leg span{display:inline-flex;gap:6px;align-items:center}.jm-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .jm-bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;align-items:end;height:150px}
-.jm-bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer;border:0;background:none;padding:0}
-.jm-stk{display:flex;flex-direction:column-reverse;max-height:calc(100% - 18px);border-radius:5px 5px 0 0;overflow:hidden;transition:opacity .15s}
-.jm-stk i{display:block}
+.jm-bar{display:block;position:relative;height:100%;cursor:pointer;border:0;background:none;padding:0;-webkit-appearance:none;appearance:none}
+.jm-stk{position:absolute;left:0;right:0;bottom:0;display:block;border-radius:5px 5px 0 0;overflow:hidden;transition:opacity .15s}
+.jm-stk i{display:block;width:100%}
 .jm-bar:hover .jm-stk,.jm-bar.on .jm-stk{outline:2px solid var(--jad-gold-2)}
 .jm-bars.f .jm-bar:not(.on) .jm-stk{opacity:.35}
-.jm-c{font-size:11px;color:rgba(255,255,255,.8);text-align:center;margin-bottom:3px}
+.jm-c{position:absolute;left:0;right:0;font-size:11px;color:rgba(255,255,255,.8);text-align:center;line-height:16px}
 .jm-yrs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;font-size:11px;color:rgba(255,255,255,.6);text-align:center;margin-top:6px}
 @media(max-width:900px){.jm-yrs span:nth-child(even){visibility:hidden}}
 @media(max-width:600px){.jm-yrs span:not(:nth-child(4n+1)){visibility:hidden}.jm-yrs{font-size:10px}.jm-c{display:none}}

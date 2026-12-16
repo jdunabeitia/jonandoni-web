@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://jonandoni.com/en/media/"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/icon-32.png" sizes="32x32"><link rel="icon" href="/assets/icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/icon-180.png">
-<link rel="stylesheet" href="/assets/site.css?v=2554bd85">
+<link rel="stylesheet" href="/assets/site.css?v=ff3d2e51">
 <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "3a5ff3d69a0947c6ab8fb4bbc091998e"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body class="page">
@@ -63,7 +63,7 @@
 </div>
 <div class="jad-hero-visual">
 <div class="jad-brain-glow"></div>
-<img alt="Jon Andoni Duñabeitia, Professor of Psychology and cognitive scientist" class="jad-portrait" decoding="async" src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-1.webp"/>
+<img alt="Jon Andoni Duñabeitia, Professor of Psychology and cognitive scientist" class="jad-portrait" decoding="async" src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-3.webp" width="900" height="1124"/>
 </div>
 </div>
 </header>
@@ -106,7 +106,9 @@ $('jmYrs').innerHTML=all.map(function(y){return '<span>'+y+'</span>'}).join('');
 function draw(){
  var ys=rows.filter(function(r){return ok(r,'y')}),by=all.map(function(y){var rs=ys.filter(function(r){return +r.dataset.y===y});return {y:y,n:rs.length,f:['prensa','radio','tv','video'].map(function(f){return rs.filter(function(r){return r.dataset.f===f}).length})}});
  var mx=Math.max.apply(null,[1].concat(by.map(function(b){return b.n}))),bars=$('jmBars');bars.classList.toggle('f',!!st.y);
- bars.innerHTML=by.map(function(b){return '<button type="button" class="jm-bar'+(st.y==b.y?' on':'')+'" data-y="'+b.y+'" aria-label="'+b.y+': '+b.n+'"><span class="jm-c">'+(b.n||'')+'</span><span class="jm-stk" style="height:'+(b.n/mx*100)+'%">'+b.f.map(function(n,i){return n?'<i style="flex:'+n+';background:'+C.colors[['prensa','radio','tv','video'][i]]+'"></i>':''}).join('')+'</span></button>'}).join('');
+ var H=Math.max(60,bars.clientHeight-20);
+ bars.innerHTML=by.map(function(b){var h=Math.round(b.n/mx*H),segs='';b.f.forEach(function(n,i){if(n)segs='<i style="height:'+Math.max(1,Math.round(n/b.n*h))+'px;background:'+C.colors[['prensa','radio','tv','video'][i]]+'"></i>'+segs});
+ return '<button type="button" class="jm-bar'+(st.y==b.y?' on':'')+'" data-y="'+b.y+'" aria-label="'+b.y+': '+b.n+'"><span class="jm-c" style="bottom:'+(h+2)+'px">'+(b.n||'')+'</span><span class="jm-stk" style="height:'+h+'px">'+segs+'</span></button>'}).join('');
  $('jmChartT').textContent=st.y?C.chartY.replace('{y}',st.y):C.chart;
  var tp=rows.filter(function(r){return ok(r,'p')});
  [].forEach.call($('jmTabs').children,function(b){var k=b.dataset.p;b.classList.toggle('on',st.p===k);b.lastChild.textContent=' '+(k?tp.filter(function(r){return r.dataset.p===k}).length:tp.length)});
@@ -121,14 +123,14 @@ $('jmBars').addEventListener('click',function(e){var b=e.target.closest('[data-y
 $('jmTabs').addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;st.p=b.dataset.p;st.n=25;draw()});
 $('jmMore').addEventListener('click',function(){st.n+=25;draw()});
 $('jmClear').addEventListener('click',function(){st={q:'',a:'',f:'',l:'',p:'',y:'',n:25};$('jmQ').value='';$('jmA').value='';$('jmF').value='';$('jmL').value='';draw()});
-draw();
+draw();addEventListener('resize',function(){clearTimeout(window.jmT);window.jmT=setTimeout(draw,150)});
 })();</script>
 </div></section>
 <section class="jm-sec" id="kit"><div class="jad-container">
 <div class="jm-sh"><div class="jm-k2">Press kit</div><h2>Everything you need for your story</h2><p>Bios to copy, high-resolution photos and how to credit me.</p></div>
 <div class="jm-kit">
 <div class="jm-panel"><h3>How to introduce me</h3><div class="jm-bio"><div class="jm-bh">On-screen caption (TV / radio)<button class="jm-cp" type="button" data-c="jmBio0">Copy</button></div><p id="jmBio0">Jon Andoni Duñabeitia, Professor of Psychology and cognitive scientist at Nebrija University</p></div><div class="jm-bio"><div class="jm-bh">Short bio · 45 words<button class="jm-cp" type="button" data-c="jmBio1">Copy</button></div><p id="jmBio1">Jon Andoni Duñabeitia is Professor of Psychology at Nebrija University and a cognitive scientist. He studies how we read, how we use several languages, how the mind changes across the lifespan and how to look after cognitive health. He has authored more than 200 scientific publications.</p></div><div class="jm-bio"><div class="jm-bh">Long bio · 100 words<button class="jm-cp" type="button" data-c="jmBio2">Copy</button></div><p id="jmBio2">Dr Jon Andoni Duñabeitia is Professor of Psychology and an expert in cognitive science, with more than 200 scientific publications. He ranks among the top 3% most influential scientists in Spain and has led public and private projects at internationally renowned centres. He currently directs CINC, a cognitive science research centre at Nebrija University. His research covers reading, multilingualism, emotions, decision-making and cognitive health. He works with many companies and institutions on innovation and research projects, and has been sharing science in the press, on radio and on television for two decades.</p></div><ul class="jm-facts"><li>Interview languages: Spanish, English and Basque.</li><li>Formats: live, recorded, written or background briefing (not for quotation).</li><li>For data-driven pieces, I can share the original scientific article.</li></ul></div>
-<div class="jm-panel"><h3>Photographs</h3><div class="jm-photos"><figure class="jm-ph" style="background:linear-gradient(160deg,#092747,#031223)"><img src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-1.webp" alt="Jon Andoni Duñabeitia · Portrait" loading="lazy" decoding="async"><figcaption>Portrait</figcaption><a class="jm-ph-dl" href="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-1.png" download>Download</a></figure><figure class="jm-ph" style="background:linear-gradient(160deg,#0f6fa8,#061a33)"><img src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-2.webp" alt="Jon Andoni Duñabeitia · Speaking" loading="lazy" decoding="async"><figcaption>Speaking</figcaption><a class="jm-ph-dl" href="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-2.png" download>Download</a></figure><figure class="jm-ph" style="background:linear-gradient(160deg,#008b8b,#031223)"><img src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-3.webp" alt="Jon Andoni Duñabeitia · Three-quarter" loading="lazy" decoding="async"><figcaption>Three-quarter</figcaption><a class="jm-ph-dl" href="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-3.png" download>Download</a></figure><figure class="jm-ph" style="background:linear-gradient(160deg,#092747,#0f6fa8)"><img src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-4.webp" alt="Jon Andoni Duñabeitia · Arms crossed" loading="lazy" decoding="async"><figcaption>Arms crossed</figcaption><a class="jm-ph-dl" href="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-4.png" download>Download</a></figure></div>
+<div class="jm-panel"><h3>Photographs</h3><div class="jm-photos"><figure class="jm-ph" style="background:linear-gradient(160deg,#092747,#031223)"><img src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-1.webp" alt="Jon Andoni Duñabeitia · Portrait" width="900" height="1124"><figcaption>Portrait</figcaption><a class="jm-ph-dl" href="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-1.png" download>Download</a></figure><figure class="jm-ph" style="background:linear-gradient(160deg,#0f6fa8,#061a33)"><img src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-2.webp" alt="Jon Andoni Duñabeitia · Speaking" width="900" height="1124"><figcaption>Speaking</figcaption><a class="jm-ph-dl" href="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-2.png" download>Download</a></figure><figure class="jm-ph" style="background:linear-gradient(160deg,#008b8b,#031223)"><img src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-3.webp" alt="Jon Andoni Duñabeitia · Three-quarter" width="900" height="1124"><figcaption>Three-quarter</figcaption><a class="jm-ph-dl" href="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-3.png" download>Download</a></figure><figure class="jm-ph" style="background:linear-gradient(160deg,#092747,#0f6fa8)"><img src="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-4.webp" alt="Jon Andoni Duñabeitia · Arms crossed" width="900" height="1124"><figcaption>Arms crossed</figcaption><a class="jm-ph-dl" href="/wp-content/uploads/2026/12/jon-andoni-dunabeitia-4.png" download>Download</a></figure></div>
 <a class="jad-btn jad-btn-blue jm-dl" href="/wp-content/uploads/2026/12/kit-prensa-jon-andoni-dunabeitia.zip" download>Download full press kit (ZIP)</a></div>
 </div>
 <script>document.querySelectorAll('.jm-cp').forEach(function(b){b.addEventListener('click',function(){
