@@ -14,7 +14,7 @@ try:
     html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
 except Exception as e:
     print("No se pudo leer Scholar; se mantienen los datos anteriores:", e)
-    sys.exit(0)
+    sys.exit(1)   # 1 = no se pudo actualizar (sistema.py lo reintenta y lo avisa)
 
 years = [int(y) for y in re.findall(r'class="gsc_g_t"[^>]*>(\d{4})<', html)]
 # Cada barra lleva su posición (z-index) para cuadrar años sin citas
@@ -23,7 +23,7 @@ stats = [int(x) for x in re.findall(r'class="gsc_rsb_std">(\d+)<', html)]
 
 if not years or len(stats) < 5:
     print("Scholar no devolvió datos válidos (quizá un captcha); se mantienen los anteriores.")
-    sys.exit(0)
+    sys.exit(1)
 
 n = len(years)
 counts = [0] * n

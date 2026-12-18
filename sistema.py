@@ -390,6 +390,10 @@ def all_mail(im):
     return "INBOX"
 
 def cmd_buzon():
+    try:
+        retry_citations()
+    except Exception as ex:   # un fallo de Scholar nunca debe parar el buzón
+        log("Reintento de citas fallido:", ex)
     proc = load(PROC, [])
     im = imaplib.IMAP4_SSL("imap.gmail.com")
     im.login(gmail_user(), os.environ["GMAIL_APP_PASSWORD"].replace(" ", ""))
@@ -679,12 +683,41 @@ def cmd_medios():
 
 
 # ---------------------------------------------------------------- comandos
+def scholar_target():
+    """Último día 1 o 15 ya llegado: las citas deberían ser de ese día o posteriores."""
+    return TODAY.replace(day=15 if TODAY.day >= 15 else 1)
+
+def citations_stale():
+    upd = load(CIT, {}).get("updated", "")
+    return upd < scholar_target().isoformat()
+
+def retry_citations():
+    """Si la revisión quincenal no pudo leer Scholar, se reintenta en cada vuelta del buzón hasta conseguirlo."""
+    if not citations_stale():
+        return
+    before = load(CIT, {})
+    if subprocess.run([sys.executable, "update_citations.py"]).returncode != 0:
+        log(f"Scholar sigue sin responder; las citas siguen siendo del {before.get('updated', '?')}. Se reintentará.")
+        return
+    build()
+    cit = load(CIT, {})
+    lines = [f"Citas en Google Scholar: {cit.get('total', '?')} (antes {before.get('total', '?')}, del {before.get('updated', '?')})",
+             f"Índice h: {cit.get('h_index', '?')} · Índice i10: {cit.get('i10_index', '?')}"]
+    html = ('<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;font-size:15px;max-width:640px">'
+            '<h2 style="font-size:19px;font-family:Georgia,serif;color:#061a33">Citas actualizadas</h2>' +
+            "".join(f"<p style='margin:4px 0'>{esc(l)}</p>" for l in lines) +
+            "<p style='font-size:13px;color:#5c6b7d;margin-top:14px'>La revisión quincenal no pudo leer Google Scholar; un reintento automático lo ha conseguido.</p></div>")
+    send(f"[jonandoni-web] Citas actualizadas {TODAY:%d/%m/%Y}", html, "\n".join(lines))
+
 def cmd_quincenal():
-    subprocess.run([sys.executable, "update_citations.py"])
+    scholar_ok = subprocess.run([sys.executable, "update_citations.py"]).returncode == 0
     build()   # recalcula contadores de citas
     entries, cit = load(PUBS, []), load(CIT, {})
     lines = [f"Citas en Google Scholar: {cit.get('total', '?')} (datos del {cit.get('updated', '?')})",
              f"Publicaciones en la web: {len(entries)}"]
+    if not scholar_ok:
+        lines.insert(0, "⚠️ No he podido actualizar las citas: Google Scholar ha rechazado la petición. "
+                        "Las cifras de abajo son las anteriores. Lo reintentaré solo varias veces al día y te escribiré cuando lo consiga.")
     keys, ign, budget, made = open_keys(), load(IGN, {}), CFG.get("max_fichas_por_revision", 10), []
     dois = {normdoi(e["doi"]).lower() for e in entries if e.get("doi")}
     extra = []
