@@ -612,8 +612,9 @@
     "tipo": "not"
    },
    "title": "📰 COPE: El Sporting rompe ante el Leganés una racha de seis jornadas sin",
-   "status": "abierta",
-   "created": "2026-12-21"
+   "status": "ignorada",
+   "created": "2026-12-21",
+   "closed": "2026-12-21"
   },
   "27": {
    "n": 27,
