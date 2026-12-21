@@ -1,5 +1,5 @@
 {
- "next": 26,
+ "next": 30,
  "items": {
   "1": {
    "n": 1,
@@ -588,6 +588,110 @@
    "title": "🆕 Eye-Tracking Evidence on Second-Language Subtitle Processing and Learn",
    "status": "abierta",
    "created": "2026-12-16"
+  },
+  "26": {
+   "n": 26,
+   "kind": "medio",
+   "key": "medio:cope.es/deportes/futbol/laliga-hypermotion/cronica/sporting-rompe-leganes-racha-seis-jornadas-ganar-20261220_3497459",
+   "heading": "¿Es tuya esta aparición? (dudosa)",
+   "why": "He encontrado esta mención, pero no estoy seguro de que seas tú o de que sea de tu ámbito. Sale el apellido, pero no he encontrado tu nombre completo ni tus instituciones. Revísalo.",
+   "entry": {
+    "titulo": "El Sporting rompe ante el Leganés una racha de seis jornadas sin ganar",
+    "url": "https://www.cope.es/deportes/futbol/laliga-hypermotion/cronica/sporting-rompe-leganes-racha-seis-jornadas-ganar-20261220_3497459.html",
+    "medio": "COPE",
+    "fecha": "2026-12-20",
+    "texto": "Los asturianos ganaron 3-0 para ponerse a cuatro puntos del playoff de ascenso y deja al Leganés en puestos cerca del descenso.",
+    "fuente": "Bing News",
+    "idioma": "es",
+    "formato": "prensa",
+    "key": "medio:cope.es/deportes/futbol/laliga-hypermotion/cronica/sporting-rompe-leganes-racha-seis-jornadas-ganar-20261220_3497459",
+    "clase": "dudosa",
+    "motivo": "Sale el apellido, pero no he encontrado tu nombre completo ni tus instituciones. Revísalo.",
+    "fragmento": "…decimoséptima posición, dos puestos por encima de la zona de descenso. FICHA DEL PARTIDO: 3 - Sporting: Yáñez; Guille Rosas, Pablo Vázquez (Duñabeitia min 71), Jorge Sáenz, Cuenca; Gaspar Campos, Nacho Martín (Guillamón min 63), Enol Prendes (Loum min 75), Pablo García (Iosifov min 63); Ge…",
+    "area": "div",
+    "tipo": "not"
+   },
+   "title": "📰 COPE: El Sporting rompe ante el Leganés una racha de seis jornadas sin",
+   "status": "abierta",
+   "created": "2026-12-21"
+  },
+  "27": {
+   "n": 27,
+   "kind": "medio",
+   "key": "medio:elcomercio.es/sporting/sporting-abre-regalos-navidad-tiempo-molinon-20261220214141-nt",
+   "heading": "¿Es tuya esta aparición? (dudosa)",
+   "why": "He encontrado esta mención, pero no estoy seguro de que seas tú o de que sea de tu ámbito. Sale el apellido, pero el tema no parece de ciencia o psicología. Revísalo.",
+   "entry": {
+    "titulo": "El Sporting abre los regalos de Navidad antes de tiempo en El Molinón",
+    "url": "https://www.elcomercio.es/sporting/sporting-abre-regalos-navidad-tiempo-molinon-20261220214141-nt.html",
+    "medio": "El Comercio",
+    "fecha": "2026-12-20",
+    "texto": "El Sporting cierra 2026 con una victoria en casa, con goles de Gaspar, Pablo Vázquez y Antonio Casas, en un partido decidido por la pegada de los gijoneses y su solvencia defensiva ...",
+    "fuente": "Bing News",
+    "idioma": "es",
+    "formato": "prensa",
+    "key": "medio:elcomercio.es/sporting/sporting-abre-regalos-navidad-tiempo-molinon-20261220214141-nt",
+    "clase": "dudosa",
+    "motivo": "Sale el apellido, pero el tema no parece de ciencia o psicología. Revísalo.",
+    "fragmento": "…nque el duelo estuvo de forma irónica en las antípodas de la diversión, lluvia de goles. También de la otra. De entrada, sorpresa. Iosifov, Duñabeitia, Guillamón y Casas, autor de dos goles en la Copa, comenzaron de miranda. Ya había caído el diluvio universal sobre El Molinón cuando Yáñez…",
+    "area": "div",
+    "tipo": "not"
+   },
+   "title": "📰 El Comercio: El Sporting abre los regalos de Navidad antes de tiempo e",
+   "status": "abierta",
+   "created": "2026-12-21"
+  },
+  "28": {
+   "n": 28,
+   "kind": "medio",
+   "key": "medio:marca.com/futbol/cadiz/2026/12/18/imagen-inesperada-cadiz-sporting-presidente-amarillo-cesped-prorroga",
+   "heading": "¿Es tuya esta aparición? (dudosa)",
+   "why": "He encontrado esta mención, pero no estoy seguro de que seas tú o de que sea de tu ámbito. Sale el apellido, pero no he encontrado tu nombre completo ni tus instituciones. Revísalo.",
+   "entry": {
+    "titulo": "La imagen más inesperada del Cádiz-Sporting: el presidente amarillo bajó al césped antes de la prórroga",
+    "url": "https://www.marca.com/futbol/cadiz/2026/12/18/imagen-inesperada-cadiz-sporting-presidente-amarillo-cesped-prorroga.html",
+    "medio": "MARCA",
+    "fecha": "2026-12-18",
+    "texto": "Christian Septien, máximo mandatario cadista, decidió bajar del palco para animar a sus jugadores tras el empate del conjunto asturiano ...",
+    "fuente": "Bing News",
+    "idioma": "es",
+    "formato": "prensa",
+    "key": "medio:marca.com/futbol/cadiz/2026/12/18/imagen-inesperada-cadiz-sporting-presidente-amarillo-cesped-prorroga",
+    "clase": "dudosa",
+    "motivo": "Sale el apellido, pero no he encontrado tu nombre completo ni tus instituciones. Revísalo.",
+    "fragmento": "…nta y se lleva una prórroga de locos Christian Septien protagonizó una de las imágenes más llamativas del Cádiz-Sporting. Tras el empate de Duñabeitia en el minuto 84, el presidente del conjunto amarillo abandonó el palco y bajó al césped para dirigirse a los futbolistas antes del comienzo…",
+    "area": "div",
+    "tipo": "not"
+   },
+   "title": "📰 MARCA: La imagen más inesperada del Cádiz-Sporting: el presidente amar",
+   "status": "abierta",
+   "created": "2026-12-21"
+  },
+  "29": {
+   "n": 29,
+   "kind": "medio",
+   "key": "medio:frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1995260/full",
+   "heading": "¿Es tuya esta aparición? (dudosa)",
+   "why": "He encontrado esta mención, pero no estoy seguro de que seas tú o de que sea de tu ámbito. Sale el apellido, pero no he encontrado tu nombre completo ni tus instituciones. Revísalo.",
+   "entry": {
+    "titulo": "Measuring bidirectional auditory translation priming with EEG: evidence from Mandarin-English bilinguals",
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1995260/full",
+    "medio": "Frontiers",
+    "fecha": "2026-12-17",
+    "texto": "This study examined whether exact translations and semantically related spoken words facilitate lexical-semantic processing relative to unrelated words in Mandarin-English bilinguals, and whether this ...",
+    "fuente": "Bing News",
+    "idioma": "es",
+    "formato": "prensa",
+    "key": "medio:frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1995260/full",
+    "clase": "dudosa",
+    "motivo": "Sale el apellido, pero no he encontrado tu nombre completo ni tus instituciones. Revísalo.",
+    "fragmento": "…nch-English bilinguals. This auditory asymmetry contrasts sharply with findings from visual masked priming. Using a masked visual paradigm, Duñabeitia et al. (2010) observed comparable N400 translation-priming effects in both directions among highly proficient Basque–Spanish simultaneous b…",
+    "area": "bil",
+    "tipo": "not"
+   },
+   "title": "📰 Frontiers: Measuring bidirectional auditory translation priming with E",
+   "status": "abierta",
+   "created": "2026-12-21"
   }
  }
 }
