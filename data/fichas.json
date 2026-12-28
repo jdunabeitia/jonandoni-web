@@ -952,8 +952,9 @@
     "tipo": "not"
    },
    "title": "📰 ivoox: Podcast Deportes COPE Asturias",
-   "status": "abierta",
-   "created": "2026-12-28"
+   "status": "ignorada",
+   "created": "2026-12-28",
+   "closed": "2026-12-28"
   }
  }
 }
