@@ -823,8 +823,9 @@
     "tipo": "not"
    },
    "title": "📰 dotb: Oskar Koka, elegido nuevo alcalde de Iurreta",
-   "status": "abierta",
-   "created": "2026-12-28"
+   "status": "ignorada",
+   "created": "2026-12-28",
+   "closed": "2026-12-28"
   },
   "35": {
    "n": 35,
