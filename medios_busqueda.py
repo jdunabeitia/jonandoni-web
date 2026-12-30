@@ -174,14 +174,36 @@ def fragmento(texto):
     m = re.search(r".{0,140}du[ñn]abeitia.{0,140}", texto, re.I)
     return ("…" + m.group(0).strip() + "…") if m else ""
 
+OTRO_CONTEXTO = ["sporting", "gol", "goles", "defensor", "lateral izquierdo", "lateral derecho", "entrenador", "liga", "jugador",
+                 "futbol", "futbolista", "fichaje", "molinon", "candidatura", "candidata", "candidato", "elecciones municipales",
+                 "concejal", "concejala", "alcalde", "alcaldesa", "eh bildu", "pnv", "pse", "pse ee", "enmiendas"]
+RELACIONADOS = re.compile(r"\bEn\s+[A-Z][\w ]{1,30}\s*\|[^|]{0,220}", re.S)   # «En Xataka | otro artículo…»
+OTRO_NOMBRE = re.compile(r"\b([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)\s+(?:[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+)?Du[ñn]abeitia", re.U)
+MIOS = {"Jon", "Andoni", "Prof", "Profesor", "Dr", "Doctor", "Catedrático", "investigador", "psicólogo", "científico"}
+
+def _hay(lista, texto, raiz=False):
+    """Palabra completa; con raiz=True basta con que la palabra empiece así (bilingu → bilingüe, bilingual…)."""
+    fin = "" if raiz else r"(?![a-z0-9])"
+    return any(re.search(r"(?<![a-z0-9])" + re.escape(k) + fin, texto) for k in lista)
+
 def clasificar(c):
-    full = c["texto"] + " " + page_text(c["url"])
-    t = " " + norm(c["titulo"] + " " + full) + " "
-    if "dunabeitia" not in t:
-        return "descartada", "No aparece el apellido en lo que se ha podido leer.", ""
-    yo = c.get("tipo") == "art" or any(k in t for k in YO)
-    sci = any(k in t for k in CIENCIA)
-    frag = fragmento(c["titulo"] + " " + full)
+    full = RELACIONADOS.sub(" ", c["titulo"] + " " + c["texto"] + " " + page_text(c["url"]))
+    if not re.search(r"du[ñn]abeitia", full, re.I):
+        return "descartada", "No aparece el apellido en lo que se ha podido leer (fuera de enlaces a otros artículos).", ""
+    frag = fragmento(full)
+    # ¿otra persona con el mismo apellido? (Iratxe, Izaskun… Duñabeitia, sin «Jon Andoni» en ningún sitio)
+    nombres = {m.group(1) for m in OTRO_NOMBRE.finditer(full)}
+    if nombres and not (nombres & MIOS) and "jon andoni" not in norm(full):
+        return "descartada", f"Es otra persona con tu apellido ({', '.join(sorted(nombres))}).", frag
+    # mira solo alrededor de cada mención del apellido
+    ventanas = [" " + norm(full[max(0, m.start() - 300): m.end() + 300]) + " " for m in re.finditer(r"du[ñn]abeitia", full, re.I)]
+    yo = c.get("tipo") == "art" or any(_hay(YO, v) for v in ventanas)
+    sci = any(_hay(CIENCIA, v, True) for v in ventanas) or _hay(CIENCIA, " " + norm(c["titulo"]) + " ", True)
+    if re.search(r"du[ñn]abeitia(?:\s*,)?\s+(?:et al|y col|& |and )[^()]{0,40}\(?(?:19|20)\d\d", full, re.I) and not yo:
+        return "descartada", "Es una cita bibliográfica a uno de tus trabajos, no una aparición en medios.", fragmento(full)
+    otro = all(_hay(OTRO_CONTEXTO, v) for v in ventanas)
+    if otro and not yo:
+        return "descartada", "Sale el apellido en un contexto de deporte o política local.", frag
     if yo and sci:
         return "clara", "Sale tu nombre o una institución tuya y el tema es de ciencia.", frag
     if yo or sci:
